@@ -54,11 +54,10 @@
 #define EFI_SET_LOG_ON_STATE(x) logOnState = x
 #define EFI_GET_LOG_ON_STATE logOnState
 #define EFI_SET_SERIAL_OBJECT(x) \
-  do                             \
   {                              \
     if (x)                       \
       serial = x;                \
-  } while (0)
+  }
 #define EFI_PRINT(x)          \
   {                           \
     if (logOnState && serial) \
@@ -72,7 +71,7 @@
 #define EFI_PRINT_RESULT(x)                       \
   {                                               \
     if (logOnState && serial)                     \
-      serial->print((x) ? F("OK") : F("failed")); \
+      serial->println((x) ? F("OK") : F("failed")); \
   }
 #endif
 // ==== shESPFSinit class ============================
@@ -89,9 +88,9 @@ private:
   // статус записи/чтения метки файловой системы
   enum LabelStatus : uint8_t
   {
-    LABEL_OK = 0,   // метка записана или прочитана успешно
-    LABEL_NO_FILE,  // файл метки не удалось открыть
-    LABEL_NO_WRITE  // файл открыт, но записан не полностью
+    LABEL_OK = 0,  // метка записана или прочитана успешно
+    LABEL_NO_FILE, // файл метки не удалось открыть
+    LABEL_NO_WRITE // файл открыт, но записан не полностью
   };
 
   // немые примитивы: только действия с файловой системой, без вывода
