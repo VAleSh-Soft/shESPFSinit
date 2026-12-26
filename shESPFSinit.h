@@ -7,6 +7,18 @@
 #error "The library is designed for use in the ESP8266 or ESP32 environment"
 #endif
 
+// ===================================================
+
+#ifndef FILE_READ
+#define FILE_READ   "r"
+#endif
+#ifndef FILE_WRITE
+#define FILE_WRITE  "w"
+#endif
+#ifndef FILE_APPEND
+#define FILE_APPEND "a"
+#endif
+
 // ==== ESP_FILESYSTEM================================
 
 #if !defined(SH_USE_SPIFFS) && !defined(SH_USE_LITTLEFS) && !defined(SH_USE_FFAT)
@@ -68,9 +80,9 @@
     if (logOnState && serial) \
       serial->println(x);     \
   }
-#define EFI_PRINT_RESULT(x)                       \
-  {                                               \
-    if (logOnState && serial)                     \
+#define EFI_PRINT_RESULT(x)                         \
+  {                                                 \
+    if (logOnState && serial)                       \
       serial->println((x) ? F("OK") : F("failed")); \
   }
 #endif
@@ -111,10 +123,12 @@ public:
   /**
    * @brief инициализация файловой системы
    *
+   * @param _restart требуется ли перезагрузка после форматирования ФС; используется только для esp32, для esp8266 игнорируется
+   *
    * @return true
    * @return false
    */
-  bool init();
+  bool init(bool _restart = false);
 
   /**
    * @brief установка нового имени файловой метки (по умолчанию "/fs")
@@ -162,7 +176,7 @@ inline bool shESPFSinit::checkLabel()
   if (!ESP_FILESYSTEM.exists(labelFileName))
   {
     // метки нет - создаем
-    EFI_PRINT(F("Write label file..."));
+    EFI_PRINTLN(F("Write label file..."));
     LabelStatus status = writeLabel();
     if (status == LABEL_NO_FILE)
     {
@@ -174,7 +188,7 @@ inline bool shESPFSinit::checkLabel()
     return (status == LABEL_OK);
   }
 
-  EFI_PRINT(F("Checking file system label..."));
+  EFI_PRINTLN(F("Checking file system label..."));
   String label;
   LabelStatus status = readLabel(label);
   if (status != LABEL_OK)
@@ -192,9 +206,12 @@ inline bool shESPFSinit::checkLabel()
   return (result);
 }
 
-inline bool shESPFSinit::init()
+inline bool shESPFSinit::init(bool _restart)
 {
-  EFI_PRINT(F("File system initialization..."));
+#if defined(ARDUINO_ARCH_ESP8266)
+  (void)_restart;
+#endif
+  EFI_PRINTLN(F("File system initialization..."));
   bool result = ESP_FILESYSTEM.begin();
 
   EFI_PRINT_RESULT(result);
@@ -209,23 +226,23 @@ inline bool shESPFSinit::init()
 
   if (!result)
   {
-    EFI_PRINT(F("Formatting the file system..."));
+    EFI_PRINTLN(F("Formatting the file system..."));
     result = fs_format_silent();
     EFI_PRINT_RESULT(result);
 #if defined(ARDUINO_ARCH_ESP32)
-    if (result)
+    if (result && _restart)
     {
-      EFI_PRINTLN(F("The module will restart now"));
+      EFI_PRINTLN(F("The module will restart now..."));
       EFI_PRINTLN();
       ESP.restart();
     }
-#else
+#endif
+
     if (result)
     {
       // примонтировать и записать метку
       result = ESP_FILESYSTEM.begin() && checkLabel();
     }
-#endif
   }
 
   return (result);
