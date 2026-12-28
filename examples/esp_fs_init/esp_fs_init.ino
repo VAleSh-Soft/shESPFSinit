@@ -31,22 +31,23 @@ void setup()
   // выполняться в любом случае
   if (esp_fs.init(true))
   {
+    // получаем имя файла-метки с названием файловой системы (по умолчанию это файл "/fs")
     String labelFileName = esp_fs.getLabelFileName();
-    Serial.print(F("File label name: "));
+    Serial.print(F("Label file name: "));
     Serial.println(labelFileName);
 
-    // открываем файл с меткой файловой системы (по умолчанию это файл "/fs")
+    // открываем файл с меткой файловой системы
     File file = ESP_FILESYSTEM.open(labelFileName, FILE_READ);
     if (file)
     {
       // и считываем его содержимое
-      Serial.print(F("The file label contains: "));
+      Serial.print(F("The contents of the file-label: "));
       Serial.println(file.readString());
       file.close();
     }
     else
     {
-      Serial.println(F("The file label could not be opened"));
+      Serial.println(F("The file-label could not be opened"));
     }
   }
 }
